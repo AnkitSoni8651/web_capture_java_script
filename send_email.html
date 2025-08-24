@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📸 Capture & Email</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .container {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    width: 350px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+  h2 {
+    color: #333;
+    margin-bottom: 15px;
+  }
+  video, canvas {
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 2px solid #ddd;
+  }
+  input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+  }
+  button {
+    background: #ff5f6d;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+    margin-top: 8px;
+  }
+  button:hover {
+    background: #e94e5c;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>📸 Capture & Email</h2>
+  <video id="video" autoplay></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+  
+  <button onclick="takePhoto()">📷 Take Photo</button>
+  
+  <input type="text" id="name" placeholder="Your Name">
+  <input type="email" id="email" placeholder="Your Email">
+  <textarea id="message" placeholder="Your Message"></textarea>
+  
+  <button onclick="sendEmail()">📨 Send Email</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@2/dist/email.min.js"></script>
+<script>
+  // Init EmailJS with your Public Key
+  emailjs.init("eCj-MfH4aWU9podKA");
+
+  // Webcam access
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => { video.srcObject = stream; })
+    .catch(err => { console.error("Camera error:", err); });
+
+  let capturedImage = "";
+
+  function takePhoto() {
+    const context = canvas.getContext('2d');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    capturedImage = canvas.toDataURL("image/png");
+    video.style.display = "none";
+    canvas.style.display = "block";
+  }
+
+  function sendEmail() {
+    if (!capturedImage) {
+      alert("Please take a photo first!");
+      return;
+    }
+    const params = {
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value,
+      message: document.getElementById("message").value,
+      photo: capturedImage
+    };
+    emailjs.send("service_aqxjl8j", "template_fysfjke", params)
+      .then(() => alert("✅ Email sent successfully!"))
+      .catch(err => {
+        console.error(err);
+        alert("❌ Failed to send email.");
+      });
+  }
+</script>
+
+</body>
+</html>

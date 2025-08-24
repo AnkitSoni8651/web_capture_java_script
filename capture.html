@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>📷 Webcam Photo Capture</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: white;
+    }
+    .camera-container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    video, canvas {
+      border-radius: 10px;
+      border: 2px solid white;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #ff6f61;
+      color: white;
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #ff4b3e;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="camera-container">
+    <h2>📷 Capture Your Photo</h2>
+    <video id="video" width="320" height="240" autoplay></video>
+    <br>
+    <button id="capture">📸 Take Photo</button>
+    <button id="download" class="hidden">⬇ Download</button>
+    <br>
+    <canvas id="canvas" width="320" height="240" class="hidden"></canvas>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureButton = document.getElementById('capture');
+    const downloadButton = document.getElementById('download');
+    const context = canvas.getContext('2d');
+
+    // Request webcam access
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(err => {
+        alert("⚠ Error accessing webcam. Please allow camera access.");
+        console.error(err);
+      });
+
+    // Capture photo
+    captureButton.addEventListener('click', () => {
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.classList.remove('hidden');
+      downloadButton.classList.remove('hidden');
+    });
+
+    // Download photo
+    downloadButton.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `photo_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
+</body>
+</html>

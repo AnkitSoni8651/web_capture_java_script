@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Webcam Photo Capture</title>
+  <style>
+    video, canvas {
+      border: 1px solid black;
+      display: block;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Webcam Capture</h2>
+  <video id="video" width="320" height="240" autoplay></video>
+  <button id="capture">Capture Photo</button>
+  <canvas id="canvas" width="320" height="240"></canvas>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureButton = document.getElementById('capture');
+    const context = canvas.getContext('2d');
+
+    // Ask for webcam access
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream; // display webcam stream in <video>
+      })
+      .catch(err => {
+        console.error("Error accessing webcam:", err);
+      });
+
+    // Capture the photo on button click
+    captureButton.addEventListener('click', () => {
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    });
+  </script>
+</body>
+</html>
